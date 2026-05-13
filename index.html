@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#2b6cb0" />
+    <meta
+      name="description"
+      content="AI shopping assistant with vision-based item recognition and in-store navigation."
+    />
+    <!-- iOS PWA support -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="FreshMart" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>FreshMart AI Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🛒</span>
+        <div>
+          <h1>FreshMart</h1>
+          <small>AI Shopping Assistant</small>
+        </div>
+      </div>
+      <div class="status" id="status"><span class="dot"></span> AI Online</div>
+      <button
+        id="installBtn"
+        class="action-btn ghost"
+        hidden
+        style="
+          margin-left: 8px;
+          color: #fff;
+          border-color: rgba(255, 255, 255, 0.5);
+        "
+      >
+        📲 Install
+      </button>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: Chat & Input -->
+      <section class="panel chat-panel">
+        <div class="panel-header">
+          <h2>Ask the Assistant</h2>
+          <span class="hint">Type, snap an item, or upload a list</span>
+        </div>
+
+        <div id="chat" class="chat-window">
+          <div class="msg ai">
+            <div class="bubble">
+              👋 Hi! I'm your FreshMart assistant. Tell me what you need (e.g.
+              <em>"I need milk and bread"</em>), snap a photo of an item, or
+              upload your shopping list.
+            </div>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <input
+            id="userInput"
+            type="text"
+            placeholder="e.g. Find me cheap pasta and tomato sauce..."
+            autocomplete="off"
+          />
+          <button id="sendBtn" class="primary">Send</button>
+        </div>
+
+        <div class="action-row">
+          <label class="action-btn">
+            📷 Snap Item
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              id="snapItem"
+              hidden
+            />
+          </label>
+          <label class="action-btn">
+            📝 Upload List
+            <input type="file" accept="image/*" id="uploadList" hidden />
+          </label>
+          <button class="action-btn ghost" id="clearBtn">🗑 Clear</button>
+        </div>
+
+        <div id="previewBox" class="preview-box hidden">
+          <img id="previewImg" alt="preview" />
+          <button id="closePreview">✕</button>
+        </div>
+      </section>
+
+      <!-- MIDDLE: Suggestions & Item details -->
+      <section class="panel results-panel">
+        <div class="panel-header">
+          <h2>Suggestions</h2>
+          <span class="hint" id="resultMeta">No query yet</span>
+        </div>
+        <div id="results" class="results-list">
+          <div class="empty">Your AI-curated picks will appear here.</div>
+        </div>
+      </section>
+
+      <!-- RIGHT: In-store map -->
+      <section class="panel map-panel">
+        <div class="panel-header">
+          <h2>Store Navigator</h2>
+          <span class="hint" id="navHint">Pick an item to navigate</span>
+        </div>
+        <div class="map-wrapper">
+          <svg
+            id="storeMap"
+            viewBox="0 0 400 480"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- store outline -->
+            <rect
+              x="10"
+              y="10"
+              width="380"
+              height="460"
+              rx="12"
+              fill="#f7fafc"
+              stroke="#cbd5e0"
+              stroke-width="2"
+            />
+
+            <!-- entrance -->
+            <rect x="170" y="450" width="60" height="20" fill="#48bb78" />
+            <text
+              x="200"
+              y="465"
+              text-anchor="middle"
+              font-size="11"
+              fill="#fff"
+            >
+              ENTRANCE
+            </text>
+
+            <!-- aisles -->
+            <g id="aisles" font-size="11" font-family="sans-serif">
+              <rect
+                data-aisle="A1"
+                x="30"
+                y="40"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="65" y="85" text-anchor="middle">A1 Dairy</text>
+
+              <rect
+                data-aisle="A2"
+                x="120"
+                y="40"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="155" y="85" text-anchor="middle">A2 Bakery</text>
+
+              <rect
+                data-aisle="A3"
+                x="210"
+                y="40"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="245" y="85" text-anchor="middle">A3 Produce</text>
+
+              <rect
+                data-aisle="A4"
+                x="300"
+                y="40"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="335" y="85" text-anchor="middle">A4 Meat</text>
+
+              <rect
+                data-aisle="A5"
+                x="30"
+                y="160"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="65" y="205" text-anchor="middle">A5 Pasta</text>
+
+              <rect
+                data-aisle="A6"
+                x="120"
+                y="160"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="155" y="205" text-anchor="middle">A6 Sauces</text>
+
+              <rect
+                data-aisle="A7"
+                x="210"
+                y="160"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="245" y="205" text-anchor="middle">A7 Snacks</text>
+
+              <rect
+                data-aisle="A8"
+                x="300"
+                y="160"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="335" y="205" text-anchor="middle">A8 Drinks</text>
+
+              <rect
+                data-aisle="A9"
+                x="30"
+                y="280"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="65" y="325" text-anchor="middle">A9 Frozen</text>
+
+              <rect
+                data-aisle="A10"
+                x="120"
+                y="280"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="155" y="325" text-anchor="middle">A10 Cleaning</text>
+
+              <rect
+                data-aisle="A11"
+                x="210"
+                y="280"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="245" y="325" text-anchor="middle">A11 Health</text>
+
+              <rect
+                data-aisle="A12"
+                x="300"
+                y="280"
+                width="70"
+                height="80"
+                class="aisle"
+              />
+              <text x="335" y="325" text-anchor="middle">A12 Household</text>
+            </g>
+
+            <!-- path & marker (dynamic) -->
+            <path
+              id="navPath"
+              d=""
+              stroke="#3182ce"
+              stroke-width="3"
+              fill="none"
+              stroke-dasharray="6 4"
+            />
+            <circle id="navMarker" cx="-20" cy="-20" r="8" fill="#e53e3e" />
+          </svg>
+        </div>
+        <div id="navList" class="nav-list"></div>
+        <div class="walk-controls">
+          <button id="walkBtn" class="primary" disabled>▶ Start Walking</button>
+          <span id="walkInfo" class="walk-info">No route yet</span>
+        </div>
+        <div class="live-controls">
+          <button id="liveBtn" class="action-btn ghost">
+            🎮 Live Walk (arrow keys)
+          </button>
+          <button id="geoBtn" class="action-btn ghost">📡 Use GPS</button>
+          <button id="ipsBtn" class="action-btn ghost">📍 Scan QR + Walk</button>
+          <a href="qrcodes.html" target="_blank" class="action-btn ghost">🖨 Print QR codes</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- QR scanner overlay -->
+    <div id="qrOverlay" class="qr-overlay hidden">
+      <div class="qr-overlay-inner">
+        <video id="qrVideo" playsinline muted></video>
+        <canvas id="qrCanvas" hidden></canvas>
+        <div class="qr-frame"></div>
+        <div class="qr-hint" id="qrHint">Point the camera at a FreshMart QR code</div>
+        <button id="qrClose" class="primary">✕ Close</button>
+      </div>
+    </div>
+
+    <!-- jsQR (lightweight QR scanner, no key, runs in browser) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+    <!-- transformers.js (Xenova) — runs Vision Transformer in-browser, no API key.
+         Loaded as an ES module; we expose `pipeline` on window for ai.js. -->
+    <script type="module">
+      import {
+        pipeline,
+        env,
+      } from "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
+      // Cache models in IndexedDB so subsequent loads are instant.
+      env.allowLocalModels = false;
+      window.__transformers = { pipeline };
+      window.dispatchEvent(new Event("transformers-ready"));
+    </script>
+    <script src="data.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+
+    <!-- PWA: register service worker + handle install prompt -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("sw.js")
+            .catch((err) => console.warn("SW registration failed:", err));
+        });
+      }
+
+      // Show an "Install" button on browsers that support beforeinstallprompt
+      // (Chrome / Edge on Android & desktop). iOS Safari requires the user
+      // to tap Share → Add to Home Screen — we surface a hint there too.
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      }
+      window.addEventListener("appinstalled", () => {
+        if (installBtn) installBtn.hidden = true;
+      });
+
+      // iOS hint (one-time): Safari can't auto-prompt, so suggest the gesture.
+      const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const inStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (isIOS && !inStandalone && installBtn) {
+        installBtn.hidden = false;
+        installBtn.textContent = "📲 Add to Home Screen";
+        installBtn.addEventListener("click", () => {
+          alert(
+            "To install: tap the Share button in Safari, then choose 'Add to Home Screen'.",
+          );
+        });
+      }
+    </script>
+  </body>
+</html>

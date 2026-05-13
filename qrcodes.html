@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreshMart — Printable QR Codes</title>
+    <style>
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #eef2f7;
+        margin: 0;
+        padding: 24px;
+        color: #1a202c;
+      }
+      h1 { margin: 0 0 4px; }
+      p.lead { margin-top: 0; color: #4a5568; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        page-break-inside: avoid;
+      }
+      .card h3 { margin: 0 0 4px; font-size: 18px; color: #2b6cb0; }
+      .card small { color: #718096; }
+      .card .qr { margin: 12px auto; }
+      .card .qr img { width: 180px; height: 180px; image-rendering: pixelated; }
+      button.print {
+        margin-top: 16px;
+        padding: 10px 20px;
+        background: #2b6cb0;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      @media print {
+        body { background: #fff; padding: 0; }
+        button.print, p.lead { display: none; }
+        .card { box-shadow: none; border: 1px solid #cbd5e0; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🖨 FreshMart Indoor Positioning QR Codes</h1>
+    <p class="lead">
+      Print this page and tape one QR code at the entrance and each aisle of
+      your store. When a shopper scans one with the FreshMart app, the app
+      knows exactly where they are. Step tracking takes over between scans.
+    </p>
+    <button class="print" onclick="window.print()">🖨 Print all</button>
+    <div class="grid" id="grid"></div>
+
+    <script src="data.js"></script>
+    <!-- qrcode-generator (tiny, free, runs locally) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+      // Each QR code encodes a string like "FM:A1" or "FM:ENTRANCE".
+      // The main app's QR scanner only acts on payloads starting with "FM:".
+      function makeQR(payload) {
+        const qr = qrcode(0, "M");
+        qr.addData(payload);
+        qr.make();
+        return qr.createImgTag(6, 8); // 6px modules, 8px margin
+      }
+
+      const grid = document.getElementById("grid");
+
+      // Entrance card
+      const entrance = document.createElement("div");
+      entrance.className = "card";
+      entrance.innerHTML = `
+        <h3>🚪 Entrance</h3>
+        <small>Place at front door</small>
+        <div class="qr">${makeQR("FM:ENTRANCE")}</div>
+        <code>FM:ENTRANCE</code>
+      `;
+      grid.appendChild(entrance);
+
+      // One card per aisle
+      Object.entries(AISLES).forEach(([code, info]) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${code} · ${info.name}</h3>
+          <small>Place at the entrance of this aisle</small>
+          <div class="qr">${makeQR("FM:" + code)}</div>
+          <code>FM:${code}</code>
+        `;
+        grid.appendChild(card);
+      });
+    </script>
+  </body>
+</html>
